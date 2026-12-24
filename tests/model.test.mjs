@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { infoRateBps, spreadStats } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('7 languages listed', () => assert.equal(data.langs.length, 7));
+test('Japanese speed > 1.45x Mandarin speed', () => assert.ok(data.langs[6].rate / data.langs[1].rate > 1.45));
+test('Vietnamese bits/syll > 1.6x Japanese', () => assert.ok(data.langs[0].bits_syl / data.langs[6].bits_syl > 1.6));
+test('mean info rate sits tightly around 39 bits/s', () => { const m = spreadStats(data.langs).meanBps; assert.ok(m > 37 && m < 41); });
+test('CV of bits/s is far tighter than CV of speech rate', () => { const s = spreadStats(data.langs); assert.ok(s.cvBps < s.cvRate * 0.4); });
+test('infoRateBps(6.2, 6.4) ~39.68', () => assert.ok(Math.abs(infoRateBps(6.2, 6.4) - 39.68) < 1e-6));
+test('zero rate yields zero bits/s', () => assert.equal(infoRateBps(0, 7), 0));
+test('Mandarin and Spanish both ~39 bits/s', () => assert.ok(Math.abs(infoRateBps(5.2, 7.5) - infoRateBps(7.8, 5.0)) < 0.2));
+test('bits/s scales linearly with rate', () => assert.equal(infoRateBps(8, 5) / infoRateBps(4, 5), 2));
+test('Japanese and Spanish speeds match closely', () => assert.ok(Math.abs(data.langs[6].rate - data.langs[5].rate) < 0.2));
+test('all language rates positive', () => data.langs.forEach(l => assert.ok(l.rate > 0 && l.bits_syl > 0)));
+test('meanBps > 35 and < 45', () => { const m = spreadStats(data.langs).meanBps; assert.ok(m > 35 && m < 45); });

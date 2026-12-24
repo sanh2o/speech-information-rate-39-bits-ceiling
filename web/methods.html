@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Methods · Human Speech 39 Bits/s Ceiling</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Methodology &amp; Limits · #381</div>
+  <h1>How Human Speech 39 Bits/s Ceiling is computed</h1>
+  <p class="thesis">Cross-language product of speaking syllable rate and Shannon bits per syllable.</p>
+</section>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Core equations</h3>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:var(--bg2,#f4f1ea);padding:12px 14px;border-radius:6px;overflow-x:auto">InfoRate = Syllables/s × Bits/Syllable ≈ 39 bits/s</p>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Data &amp; parameter sources</h3>
+  <ul><li><strong>Coupé et al. (2019), Science Advances:</strong> Cross-language convergence near 39.15 bits/second.</li></ul>
+</div>
+<div class="card panel">
+  <h3>What this calculation cannot say</h3>
+  <ul><li>Illustrative rounded values for Hindi alongside published Coupé et al. benchmarks.</li></ul>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { renderChrome } from './js/kit.js';
+renderChrome({ brandMain: "Fast Talk \u2260 More Info", brandSub: "Coup\u00e9 et al. (2019) Rate Audit", repo: "https://github.com/sanh2o/speech-information-rate-39-bits-ceiling", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'meth', footerHtml: '<span>Open data &amp; first principles</span><span>MIT License</span>' });
+</script>
+</body></html>

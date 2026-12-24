@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Human Speech 39 Bits/s Ceiling</title>
+<meta name="description" content="Why does fast Japanese transmit almost the exact same bits per second as slow Mandarin?">
+<meta property="og:title" content="Human Speech 39 Bits/s Ceiling">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #381 · Language, music, games & mind · BharataBhashaAtlas · JP / ES / FR / GB / IN / CN / VN</div>
+  <h1>Why does fast Japanese transmit almost the exact same bits per second as slow Mandarin?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Effective information rate (bits/s) vs. syllable speed (syll/s)</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Coupé et al. (2019, Science Advances): dense syllables are spoken slowly; light syllables are spoken fast — product stays ~39 bits/s!</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Cross-language syllable density vs. speaking speed</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { infoRateBps, spreadStats } from './js/model.js';
+renderChrome({ brandMain: "Fast Talk \u2260 More Info", brandSub: "Coup\u00e9 et al. (2019) Rate Audit", repo: "https://github.com/sanh2o/speech-information-rate-39-bits-ceiling", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const st=spreadStats(data.langs), rows=data.langs.map(l=>({...l,bps:infoRateBps(l.rate,l.bits_syl)}));
+document.getElementById('thesis').innerHTML = `Japanese speakers fire off <strong>${data.langs[6].rate} syllables/sec</strong> while Mandarin speakers cruise at <strong>${data.langs[1].rate}/sec</strong> — yet both languages deliver the exact same <strong>~${st.meanBps.toFixed(1)} bits/sec</strong> (CV drops from ${(st.cvRate*100).toFixed(1)}% to <strong>${(st.cvBps*100).toFixed(1)}%</strong>).`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>${st.meanBps.toFixed(1)} b/s</b><span>Universal mean</span></div><div class="kpi"><b>${(st.cvRate*100).toFixed(1)}%</b><span>Syllable-rate CV</span></div><div class="kpi good"><b>${(st.cvBps*100).toFixed(1)}%</b><span>Info-rate CV</span></div><div class="kpi"><b>5.2 → 7.8</b><span>Syll/s span</span></div>`;
+const W=680, H=245, sx=scale(0, 50, 155, W-70);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+svg('line',{x1:sx(39),x2:sx(39),y1:10,y2:H-18,stroke:COL.ochre,'stroke-dasharray':'4,3','stroke-width':1.8},g);
+rows.forEach((r,i)=>{const y=12+i*32;text(g,147,y+16,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:155,y:y+2,width:sx(r.bps)-155,height:19,rx:3,fill:COL.indigo},g);text(g,sx(r.bps)+6,y+16,`${r.bps.toFixed(1)} b/s (${r.rate}/s × ${r.bits_syl})`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>${r.note}`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Language</th><th class="num">Syll/s</th><th class="num">Bits/Syll</th><th class="num">Bits/s</th><th>Structure</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">${r.rate.toFixed(1)}</td><td class="num">${r.bits_syl.toFixed(1)}</td><td class="num">${r.bps.toFixed(1)}</td><td>${r.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>
